@@ -7,6 +7,7 @@ from ..database import SessionDep
 from ..models.user import User as UserModel
 from ..schemas.user import User as UserSchema
 from ..schemas.user import UserResponse
+from ..services.category_service import add_default_category
 from ..utils import oauth2, password
 
 router = APIRouter(prefix="/user")
@@ -24,6 +25,12 @@ def register(user: UserSchema, db: SessionDep):
         new_user = UserModel(**user.model_dump())
 
         db.add(new_user)
+
+        db.flush()
+        print(new_user.id)
+
+        add_default_category(db, new_user.id)
+
         db.commit()
         db.refresh(new_user)
 
